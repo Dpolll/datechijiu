@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小黑书个人图片网站</title>
+    <style>
+        :root{
+            --ink: #111111;
+            --paper: #ffffff;
+            --muted: #555555;
+            --line: #d0d0d0;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger: #b91c1c;
+            --shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+            --radius: 14px;
+            --font: system-ui, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+        *{ box-sizing: border-box; }
+        body{
+            margin: 0;
+            font-family: var(--font);
+            font-size: 18px;
+            line-height: 1.55;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse 80% 55% at 12% 18%, rgba(147, 197, 253, 0.4), transparent 50%),
+                radial-gradient(ellipse 65% 50% at 92% 22%, rgba(196, 181, 253, 0.28), transparent 48%),
+                linear-gradient(168deg, #e8f0fe 0%, #f3f0ff 40%, #fafafa 100%);
+            padding: 32px 16px 48px;
+        }
+        .page{
+            max-width: 960px;
+            margin: 0 auto;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            border-radius: var(--radius);
+            padding: 20px 22px 28px;
+            border-top: 4px solid var(--primary);
+        }
+        .header{
+            display:flex; align-items:center; justify-content:space-between; gap: 16px;
+            padding: 16px 18px;
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+        .header h1{ margin:0; font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+        .header .right{ display:flex; align-items:center; gap: 12px; flex-wrap: wrap; justify-content:flex-end; }
+        .pill{
+            font-size: 0.95rem;
+            color: var(--ink);
+            padding: 8px 14px;
+            border: 1px solid #bfdbfe;
+            background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+            border-radius: 999px;
+        }
+        .btn{
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: filter 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+        }
+        .btn:active{ transform: scale(0.98); }
+        .btn:disabled{ opacity: .5; cursor: not-allowed; }
+        .btn-primary{
+            background: linear-gradient(180deg, #3b82f6 0%, var(--primary) 100%);
+            color: #ffffff;
+            border-color: var(--primary-dark);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+        .btn-primary:hover:not(:disabled){ filter: brightness(1.06); }
+        .btn-ghost{
+            background: #ffffff;
+            color: var(--ink);
+            border-color: var(--line);
+        }
+        .btn-ghost:hover:not(:disabled){
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .btn-danger{
+            background: linear-gradient(180deg, #dc2626 0%, var(--danger) 100%);
+            color: #ffffff;
+            border-color: #991b1b;
+            box-shadow: 0 3px 12px rgba(185, 28, 28, 0.25);
+        }
+        .btn-danger:hover:not(:disabled){ filter: brightness(1.05); }
+        .card{
+            margin-top: 16px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 18px 20px 22px;
+        }
+        .muted{ color: var(--muted); font-size: 1rem; }
+        #grid{
+            margin-top: 14px;
+            display:grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
+        }
+        .imgCard{
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px;
+            background: #ffffff;
+            transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+        }
+        .imgCard:hover{
+            border-color: #93c5fd;
+            box-shadow: 0 10px 28px rgba(37, 99, 235, 0.12);
+            transform: translateY(-2px);
+        }
+        .imgCard img{
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 6px;
+            display: block;
+            border: 1px solid var(--line);
+            background: #ffffff;
+        }
+        .name{ margin-top: 10px; font-size: 0.9rem; color: var(--ink); word-break: break-all; line-height: 1.4; }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="header">
+        <h1>小黑书 · 展览</h1>
+        <div class="right">
+            <button id="refreshBtn" class="btn btn-ghost">刷新</button>
+            <button id="uploadBtn" class="btn btn-primary">去上传</button>
+            <span id="loginPill" class="pill">会话：由后端控制</span>
+            <button id="logoutBtn" class="btn btn-danger">退出</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div id="status" class="muted"></div>
+        <div id="grid"></div>
+    </div>
+</div>
+
+<script>
+    const grid = document.getElementById('grid');
+    const statusEl = document.getElementById('status');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const loginPill = document.getElementById('loginPill');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    function setStatus(text) {
+        statusEl.textContent = text || '';
+    }
+
+    async function refreshLoginPill() {
+        try {
+            const resp = await fetch('/auth/checkLogin');
+            if (!resp.ok) {
+                loginPill.textContent = '暂无法获取登录状态';
+                return;
+            }
+            const t = (await resp.text()).trim();
+            if (t === 'yes') {
+                loginPill.textContent = '登录状态：已登录';
+            } else if (t === 'no') {
+                loginPill.textContent = '登录状态：未登录';
+            } else {
+                loginPill.textContent = '暂无法获取登录状态';
+            }
+        } catch (e) {
+            loginPill.textContent = '暂无法获取登录状态';
+        }
+    }
+
+    function render(names) {
+        grid.innerHTML = '';
+        if (!names || names.length === 0) {
+            setStatus('暂无图片，可先前往上传页添加几张。');
+            return;
+        }
+        setStatus(`共 ${names.length} 张`);
+        for (const name of names) {
+            const card = document.createElement('div');
+            card.className = 'imgCard';
+
+            const img = document.createElement('img');
+            img.src = `/img/${encodeURIComponent(name)}`;
+            img.alt = name;
+            img.loading = 'lazy';
+            img.style.cursor = 'pointer';
+            img.onclick = () => window.open(img.src);
+
+            const n = document.createElement('div');
+            n.className = 'name';
+            n.textContent = name;
+
+            card.appendChild(img);
+            card.appendChild(n);
+            grid.appendChild(card);
+        }
+    }
+
+    async function load() {
+        setStatus('加载中…');
+        try {
+            const resp = await fetch('/uploaded-names');
+            if (!resp.ok) {
+                const t = await resp.text();
+                setStatus(`加载失败：${t || resp.status}`);
+                return;
+            }
+            const names = await resp.json();
+            render(names);
+        } catch (e) {
+            setStatus('网络错误，请重试');
+        }
+    }
+
+    function goUpload() {
+        window.location.href = '/upload.html';
+    }
+
+    logoutBtn.addEventListener('click', async () => {
+        logoutBtn.disabled = true;
+        try {
+            await fetch('/auth/logout');
+        } finally {
+            window.location.href = '/login.html';
+        }
+    });
+
+    refreshBtn.addEventListener('click', load);
+    uploadBtn.addEventListener('click', goUpload);
+    refreshLoginPill();
+    load();
+</script>
+</body>
+</html>

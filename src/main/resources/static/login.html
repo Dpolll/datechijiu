@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小黑书个人图片网站 - 登录</title>
+    <style>
+        :root{
+            --ink: #111111;
+            --paper: #ffffff;
+            --muted: #555555;
+            --line: #d0d0d0;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --focus-ring: rgba(37, 99, 235, 0.35);
+            --danger: #b91c1c;
+            --shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+            --radius: 14px;
+            --font: system-ui, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+        *{ box-sizing: border-box; }
+        html{ height: 100%; }
+        body{
+            margin: 0;
+            min-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font);
+            font-size: 18px;
+            line-height: 1.55;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse 85% 65% at 15% 12%, rgba(147, 197, 253, 0.45), transparent 52%),
+                radial-gradient(ellipse 70% 55% at 88% 8%, rgba(196, 181, 253, 0.35), transparent 48%),
+                radial-gradient(ellipse 60% 50% at 50% 100%, rgba(253, 186, 116, 0.2), transparent 45%),
+                linear-gradient(165deg, #e8f0fe 0%, #f0f4ff 38%, #fafafa 100%);
+            padding: 24px 16px;
+        }
+        .wrap{ width: 100%; max-width: 480px; margin: 0 auto; }
+        .card{
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 28px 28px 32px;
+            border-top: 4px solid var(--primary);
+        }
+        h2{ margin: 0 0 12px; font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+        .sub{ margin: 0 0 18px; color: var(--muted); font-size: 1rem; }
+        .field{ margin-top: 16px; }
+        .field label{ display:block; font-size: 1rem; color: var(--ink); margin-bottom: 10px; font-weight: 700; }
+        input{
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            font-size: 1.05rem;
+            outline: none;
+            background: #ffffff;
+            color: var(--ink);
+        }
+        input:focus{
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 1px;
+            border-color: #93c5fd;
+        }
+        .row{ display:flex; gap: 12px; margin-top: 16px; }
+        .btn{
+            flex: 1;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: filter 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+        }
+        .btn:active{ transform: scale(0.98); }
+        .btn:disabled{ opacity: .5; cursor: not-allowed; filter: none; }
+        .btn-primary{
+            background: linear-gradient(180deg, #3b82f6 0%, var(--primary) 100%);
+            color: #ffffff;
+            border-color: var(--primary-dark);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+        .btn-primary:hover:not(:disabled){ filter: brightness(1.06); }
+        .btn-ghost{
+            background: var(--paper);
+            color: var(--ink);
+            border-color: var(--line);
+        }
+        .btn-ghost:hover:not(:disabled){
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .btn-danger{
+            background: linear-gradient(180deg, #dc2626 0%, var(--danger) 100%);
+            color: #ffffff;
+            border-color: #991b1b;
+            box-shadow: 0 3px 12px rgba(185, 28, 28, 0.25);
+        }
+        .btn-danger:hover:not(:disabled){ filter: brightness(1.05); }
+        .row-full .btn{ width: 100%; flex: none; }
+        .status{
+            margin-top: 18px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+            background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+            color: var(--ink);
+            font-size: 1rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrap">
+    <div class="card">
+        <h2>小黑书 · 登录</h2>
+        <p class="sub">登录后可浏览展览与上传图片。</p>
+
+        <div class="field">
+            <label for="username">用户名</label>
+            <input id="username" placeholder="例如：姓名拼音" autocomplete="username">
+        </div>
+        <div class="field">
+            <label for="password">密码</label>
+            <input id="password" type="password" placeholder="例如学号后两位：01、09、21" autocomplete="current-password">
+        </div>
+
+        <div class="row">
+            <button id="loginBtn" class="btn btn-primary" onclick="login()">登录</button>
+            <button class="btn btn-ghost" onclick="checkLogin()">检测状态</button>
+        </div>
+        <div class="row row-full">
+            <button class="btn btn-danger" onclick="logout()">退出登录</button>
+        </div>
+
+        <div id="nextActions" style="margin-top: 16px; display:none;">
+            <div class="row">
+                <button class="btn btn-ghost" onclick="go('/')">展览首页</button>
+                <button class="btn btn-primary" onclick="go('/upload.html')">去上传</button>
+            </div>
+        </div>
+
+        <div class="status" id="result">状态：未检测</div>
+    </div>
+</div>
+
+<script>
+    const result = document.getElementById("result");
+    const nextActions = document.getElementById("nextActions");
+    const loginBtn = document.getElementById("loginBtn");
+
+    function setLoggedInUI(isLoggedIn) {
+        nextActions.style.display = isLoggedIn ? "" : "none";
+    }
+
+    function go(path) {
+        window.location.href = path;
+    }
+
+    function login() {
+        loginBtn.disabled = true;
+        fetch("/auth/123", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: document.getElementById("username").value,
+                password: document.getElementById("password").value
+            })
+        })
+            .then(res => res.text())
+            .then(data => {
+                result.innerText = "登录结果：" + data;
+                return fetch("/auth/checkLogin");
+            })
+            .then(res => res.text())
+            .then(data => {
+                const ok = data.trim() === "yes";
+                setLoggedInUI(ok);
+                if (ok) result.innerText = "已登录（可选择下一步操作）";
+            })
+            .catch(() => {
+                result.innerText = "登录失败：网络错误";
+            })
+            .finally(() => {
+                loginBtn.disabled = false;
+            });
+    }
+
+    function checkLogin() {
+        fetch("/auth/checkLogin")
+            .then(res => res.text())
+            .then(data => {
+                const ok = data.trim() === "yes";
+                result.innerText = ok ? "已登录（可选择下一步操作）" : "未登录";
+                setLoggedInUI(ok);
+            });
+    }
+
+    function logout() {
+        fetch("/auth/logout")
+            .then(res => res.text())
+            .then(data => {
+                result.innerText = data;
+                setLoggedInUI(false);
+            });
+    }
+
+    checkLogin();
+</script>
+
+</body>
+</html>

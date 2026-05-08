@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小黑书个人图片网站 - 上传</title>
+    <style>
+        :root{
+            --ink: #111111;
+            --paper: #ffffff;
+            --muted: #555555;
+            --line: #d0d0d0;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --focus-ring: rgba(37, 99, 235, 0.35);
+            --danger: #b91c1c;
+            --shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+            --radius: 14px;
+            --font: system-ui, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+        *{ box-sizing: border-box; }
+        body{
+            margin: 0;
+            font-family: var(--font);
+            font-size: 18px;
+            line-height: 1.55;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse 80% 55% at 12% 18%, rgba(147, 197, 253, 0.4), transparent 50%),
+                radial-gradient(ellipse 65% 50% at 92% 22%, rgba(196, 181, 253, 0.28), transparent 48%),
+                linear-gradient(168deg, #e8f0fe 0%, #f3f0ff 40%, #fafafa 100%);
+            padding: 32px 16px 48px;
+        }
+        a{ color: var(--primary); text-decoration: underline; font-weight: 600; }
+        a:hover{ color: var(--primary-dark); }
+        a.btn{ text-decoration: none; }
+        .page{
+            max-width: 960px;
+            margin: 0 auto;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            border-radius: var(--radius);
+            padding: 20px 22px 28px;
+            position: relative;
+            border-top: 4px solid var(--primary);
+        }
+        .header{
+            display:flex; align-items:center; justify-content:space-between; gap: 16px;
+            padding: 16px 18px;
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+        .header h1{ margin:0; font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+        .header .right{ display:flex; align-items:center; gap: 12px; flex-wrap: wrap; justify-content:flex-end; }
+        .pill{
+            font-size: 0.95rem;
+            color: var(--ink);
+            padding: 8px 14px;
+            border: 1px solid #bfdbfe;
+            background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+            border-radius: 999px;
+        }
+        .card{
+            margin-top: 16px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+        }
+        .grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        @media (max-width: 720px){ .grid{ grid-template-columns: 1fr; } }
+        .field label{ display:block; font-size: 1rem; color: var(--ink); margin-bottom: 10px; font-weight: 700; }
+        input[type="text"], select, input[type="file"]{
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            font-size: 1.05rem;
+            outline: none;
+            background: #ffffff;
+            color: var(--ink);
+        }
+        select option{ background: #ffffff; color: var(--ink); }
+        input[type="text"]:focus, select:focus, input[type="file"]:focus{
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 1px;
+            border-color: #93c5fd;
+        }
+        .row{ display:flex; align-items:center; gap: 12px; flex-wrap: wrap; }
+        .btn{
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: filter 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+        }
+        .btn:active{ transform: scale(0.98); }
+        .btn:disabled{ opacity: .5; cursor: not-allowed; }
+        .btn-primary{
+            background: linear-gradient(180deg, #3b82f6 0%, var(--primary) 100%);
+            color: #ffffff;
+            border-color: var(--primary-dark);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+        .btn-primary:hover:not(:disabled){ filter: brightness(1.06); }
+        .btn-ghost{
+            background: #ffffff;
+            color: var(--ink);
+            border-color: var(--line);
+        }
+        .btn-ghost:hover:not(:disabled){
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .btn-danger{
+            background: linear-gradient(180deg, #dc2626 0%, var(--danger) 100%);
+            color: #ffffff;
+            border-color: #991b1b;
+            box-shadow: 0 3px 12px rgba(185, 28, 28, 0.25);
+        }
+        .btn-danger:hover:not(:disabled){ filter: brightness(1.05); }
+        .hint{ font-size: 0.95rem; color: var(--muted); }
+        .preview{
+            margin-top: 18px;
+            display:grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
+        }
+        .preview img{
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--line);
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <div class="header">
+        <h1>小黑书 · 上传</h1>
+        <div class="right">
+            <a class="btn btn-ghost" href="/">展览首页</a>
+            <span id="loginStatus" class="pill">会话：由后端控制</span>
+            <button id="logoutBtn" class="btn btn-danger">退出</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="grid">
+            <div class="field">
+                <label for="mood">今日心情</label>
+                <select id="mood">
+                    <option value="happy">😄 开心</option>
+                    <option value="sad">😢 难过</option>
+                    <option value="angry">😡 生气</option>
+                    <option value="lazy">😴 摆烂</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="description">一句话描述</label>
+                <input type="text" id="description" name="description" placeholder="例如：今天的天空真好看" autocomplete="off">
+            </div>
+
+            <div class="field">
+                <label>可见性</label>
+                <div class="row">
+                    <label style="display:flex; align-items:center; gap:10px; color: var(--ink); font-weight: 600;">
+                        <input type="checkbox" id="isPublic"> 公开
+                    </label>
+                    <span class="hint">演示用字段，后端当前未使用。</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="uploader">选择图片</label>
+                <input type="file" id="uploader" accept="image/jpeg, image/png">
+            </div>
+        </div>
+
+        <div class="row" style="margin-top: 20px; justify-content: space-between;">
+            <span class="hint">支持 JPG / PNG。</span>
+            <button id="uploadBtn" class="btn btn-primary" disabled>上传</button>
+        </div>
+
+        <div id="preview" class="preview"></div>
+    </div>
+</div>
+
+<script>
+    const uploadBtn = document.getElementById('uploadBtn');
+    const fileInput = document.getElementById('uploader');
+    const loginStatus = document.getElementById('loginStatus');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    async function refreshLoginStatus() {
+        try {
+            const resp = await fetch('/auth/checkLogin');
+            if (!resp.ok) {
+                loginStatus.textContent = '暂无法获取登录状态';
+                return;
+            }
+            const t = (await resp.text()).trim();
+            if (t === 'yes') {
+                loginStatus.textContent = '登录状态：已登录';
+            } else if (t === 'no') {
+                loginStatus.textContent = '登录状态：未登录';
+            } else {
+                loginStatus.textContent = '暂无法获取登录状态';
+            }
+        } catch (e) {
+            loginStatus.textContent = '暂无法获取登录状态';
+        }
+    }
+
+    fileInput.addEventListener('change', () => {
+        uploadBtn.disabled = !fileInput.files[0];
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+        logoutBtn.disabled = true;
+        try {
+            await fetch('/auth/logout');
+        } finally {
+            window.location.href = '/login.html';
+        }
+    });
+
+    refreshLoginStatus();
+
+    uploadBtn.addEventListener('click', async () => {
+        const file = fileInput.files[0];
+
+        if (!file) {
+            alert('请先选择图片');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('mood', document.getElementById('mood').value);
+        formData.append('description', document.getElementById('description').value);
+        formData.append('isPublic', document.getElementById('isPublic').checked);
+
+        try {
+            const response = await fetch('/upload123', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.text();
+
+            if (response.ok) {
+                const img = document.createElement('img');
+                img.src = `/img/${encodeURIComponent(result)}`;
+                img.alt = '上传的图片';
+                img.title = '点击查看大图';
+                img.style.cursor = 'pointer';
+                img.onclick = () => window.open(img.src);
+                document.getElementById('preview').prepend(img);
+                fileInput.value = '';
+                uploadBtn.disabled = true;
+            } else {
+                alert(`上传失败：${result}`);
+            }
+        } catch (error) {
+            alert('网络错误，请重试');
+        }
+    });
+</script>
+
+</body>
+</html>
